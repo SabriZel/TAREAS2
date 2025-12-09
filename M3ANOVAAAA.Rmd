@@ -1,0 +1,63 @@
+---
+title: "Untitled"
+author: "Sabrina Adrian"
+date: "2025-12-03"
+output: html_document
+---
+```{r}
+cat("Sabrina Adrian")
+```
+
+# Librerias
+```{r librerias}
+library(ggplot2)
+library(dplyr)
+```
+
+```{r}
+costos <- data.frame(
+  Bloque = factor(rep(c("Bajo","Medio","Alto"), each = 4)),
+  Compania = factor(rep(c("A","B","C","D"), times = 3)),
+  Costo = c(
+    27, 24, 31, 23,   # Bajo
+    68, 76, 65, 67,   # Medio
+    308, 326, 312, 300 # Alto
+  )
+)
+
+costos
+```
+
+```{r}
+modelo <- aov(Costo ~ Compania + Bloque, data = costos)
+summary(modelo)
+```
+```{r}
+cat("A un 95% de confianza, NO encontramos diferencias significativas entre los precios promedio de las compañías telefónicas (p = 0.24).
+Sí encontramos diferencias muy significativas entre los niveles de uso (p < 0.001).
+Esto indica que el costo depende del nivel de uso (bajo, medio, alto), pero no depende de qué compañía se elija dentro de este conjunto de datos.")
+```
+```{r}
+anova(modelo)
+```
+```{r}
+cat("Con un nivel de confianza del 95%:
+No existen diferencias significativas entre los precios promedio de las cuatro compañías telefónicas (p = 0.2404).
+Sí existen diferencias altamente significativas entre los niveles de uso (p < 0.001).
+Esto significa que el costo depende mucho más del nivel de uso que de la compañía.")
+```
+
+```{r}
+boxplot(Costo ~ Compania,
+data = costos,
+main = "Costos mensuales por compania",
+xlab = "Compania",
+ylab = "Costo mensual ($)")
+
+```
+
+```{r}
+cat("El boxplot muestra que las compañías A, B, C y D presentan distribuciones de costos muy similares. Las medianas casi no cambian, y las cajas tienen un tamaño parecido. Esto indica que no existen diferencias importantes en los costos entre las compañías.
+Los valores altos se deben al nivel de uso “Alto”, lo que coincide con el resultado del ANOVA, donde el factor “Bloque” fue altamente significativo. Por lo tanto, el costo depende del nivel de uso, no de la compañía.")
+```
+
