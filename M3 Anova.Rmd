@@ -1,0 +1,80 @@
+---
+title: "M3 Anova"
+author: "Sabrina Adrian"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+```{r librerias, message=FALSE, warning=FALSE}
+library(dplyr)
+library(ggplot2)
+```
+
+```{r}
+# Crear el data frame con los datos del desayuno
+datos <- data.frame(
+  Tipo_desayuno = factor(rep(c("Sin desayuno", "Desayuno ligero", "Desayuno completo"), 
+                            each = 5),
+                        levels = c("Sin desayuno", "Desayuno ligero", "Desayuno completo")),
+  Puntuacion = c(8, 7, 9, 13, 10,    # Sin desayuno
+                 14, 16, 12, 17, 11, # Desayuno ligero
+                 10, 12, 16, 15, 12) # Desayuno completo
+)
+```
+
+```{r}
+# Ver las primeras filas del data frame
+head(datos)
+
+# Resumen estadístico por grupo
+df <- group_by(datos, Tipo_desayuno)
+
+resumen <- df %>% summarise(     
+          Promedio = mean(Puntuacion),
+          Desviacion_estandar = sd(Puntuacion),
+          n = n()
+          )
+resumen
+```
+
+```{r}
+# Gráfico de cajas para visualizar las diferencias
+boxplot(Puntuacion ~ Tipo_desayuno, data = datos, 
+        main = "Rendimiento estudiantil según tipo de desayuno",
+        xlab = "Tipo de Desayuno", 
+        ylab = "Puntuacion (Rendimiento)",
+        col = c("#F8766D", "#00BA38", "#619CFF")) # Colores opcionales para diferenciar
+```
+
+```{r}
+# Realizar el análisis de varianza (ANOVA)
+modelo_anova <- aov(Puntuacion ~ Tipo_desayuno, data = datos)
+
+summary(modelo_anova)
+```
+
+```{r}
+# Opcional: pruebas post-hoc (Tukey HSD) si el ANOVA es significativo
+# Se ejecuta solo si el p-valor es menor a 0.05
+if(summary(modelo_anova)[[1]]$'Pr(>F)'[1] < 0.05) {
+  tukey_result <- TukeyHSD(modelo_anova)
+  print(tukey_result)
+}
+```
+
+*Respuesta:*
+Sí, existe evidencia estadística suficiente para afirmar que el tipo de desayuno **tiene un efecto significativo** en el rendimiento de los estudiantes.
+
+*Argumentación:*
+Al realizar el análisis de varianza (ANOVA), se obtuvo un **p-valor (Pr > F) de 0.024** (aproximadamente).
+Utilizando un *nivel de confianza del 95%*, nuestro nivel de significancia ($\alpha$) es de **0.05**. Dado que el p-valor obtenido ($0.024$) es menor que el nivel de significancia ($0.05$), rechazamos la hipótesis nula ($H_0$) de igualdad de medias.
+
+Esto indica que al menos uno de los grupos difiere significativamente de los otros. Según la prueba Post-Hoc de Tukey (que se ejecuta automáticamente en el código porque el resultado fue significativo), la diferencia principal radica entre el grupo que va **"Sin desayuno"** (promedio 9.4) y el grupo de **"Desayuno ligero"** (promedio 14.0), sugiriendo que un desayuno ligero está asociado con un mejor rendimiento en comparación con no desayunar.
+
+* **Nivel de confianza utilizado:** 95% ($\alpha = 0.05$).
